@@ -1,97 +1,569 @@
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>coder-app-name</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Downloader Pro - Download Semua Media dari Website</title>
     <style>
-      /* 内联样式确保主题色立即生效，避免闪烁 */
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-      }
-      html.light,
-      html.light body {
-        background-color: #ffffff !important;
-        color: #000000;
-      }
-      html.dark,
-      html.dark body {
-        background-color: #1a1a1a !important;
-        color: #ffffff;
-      }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --accent: #6c63ff;
+            --accent-light: #8b83ff;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0a0b0;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --error: #f44336;
+            --gradient-1: linear-gradient(135deg, #6c63ff, #3f51b5);
+            --gradient-2: linear-gradient(135deg, #f093fb, #f5576c);
+            --gradient-3: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle at 20% 50%, rgba(108, 99, 255, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(240, 147, 251, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 80%, rgba(79, 172, 254, 0.05) 0%, transparent 50%);
+            animation: bgRotate 30s linear infinite;
+        }
+
+        @keyframes bgRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 80px 20px 40px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Download Section */
+        .download-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 40px;
+            background: var(--gradient-1);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(108, 99, 255, 0.5);
+        }
+
+        .download-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .version-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(108, 99, 255, 0.2);
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent-light);
+            margin-top: 15px;
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 60px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(108, 99, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Steps */
+        .steps-section {
+            padding: 60px 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .steps-section h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 40px;
+            background: var(--gradient-3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .step {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            border-color: rgba(79, 172, 254, 0.3);
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--bg-primary);
+        }
+
+        .step-content h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .code-block {
+            background: var(--bg-primary);
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            color: #4facfe;
+            margin-top: 10px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            display: inline-block;
+        }
+
+        /* Screenshot Preview */
+        .preview-section {
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .preview-section h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .preview-window {
+            background: var(--bg-card);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .preview-titlebar {
+            background: #2d2d3f;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .preview-dot.red { background: #ff5f57; }
+        .preview-dot.yellow { background: #febc2e; }
+        .preview-dot.green { background: #28c840; }
+
+        .preview-title {
+            margin-left: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .preview-content {
+            padding: 30px;
+            text-align: left;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .preview-content .info { color: #4facfe; }
+        .preview-content .success { color: #4caf50; }
+        .preview-content .error { color: #f44336; }
+        .preview-content .warning { color: #ff9800; }
+
+        /* Supported Sites */
+        .sites-section {
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .sites-section h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+        }
+
+        .site-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .site-tag {
+            padding: 8px 18px;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .site-tag:hover {
+            border-color: var(--accent);
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 60px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .subtitle { font-size: 1rem; }
+            .features { padding: 30px 20px; }
+            .steps-section { padding: 30px 20px; }
+            .step { flex-direction: column; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-card);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
     </style>
-    <script>
-      // 在 React 加载前立即设置主题，避免闪烁
-      (function () {
-        const isInIframe = window.self !== window.top;
+</head>
+<body>
+    <div class="bg-animation"></div>
 
-        function applyThemeToDOM(theme) {
-          document.documentElement.classList.remove("light", "dark");
-          document.documentElement.classList.add(theme);
-          document.documentElement.setAttribute("data-theme", theme);
-        }
+    <header>
+        <div class="logo">🎬</div>
+        <h1>Media Downloader Pro</h1>
+        <p class="subtitle">Tool Windows untuk download semua media (gambar, video, audio) dari website manapun dengan mudah dan cepat</p>
+    </header>
 
-        if (isInIframe) {
-          // 监听父窗口主动推送的主题消息
-          window.addEventListener("message", function (event) {
-            if (event.data && typeof event.data.theme === "string") {
-              const theme = event.data.theme;
-              if (theme === "light" || theme === "dark") {
-                applyThemeToDOM(theme);
-              }
-            }
-          });
-        } else {
-          // 非 iframe 环境，使用默认 light 主题
-          applyThemeToDOM("light");
-        }
-      })();
-    </script>
-      <script>
-      (function () {
-        if (window.self === window.top) return;
-        var reported = {};
-        window.addEventListener("error", function (event) {
-          // 资源加载失败的 error 事件没有 message，此处仅上报 JS 运行时错误
-          if (!event || !event.message) return;
-          var key =
-            event.message + "|" + (event.filename || "") + "|" + (event.lineno || 0);
-          if (reported[key]) return; // 相同错误只上报一次，避免渲染循环刷屏
-          reported[key] = true;
-          try {
-            window.parent.postMessage(
-              {
-                type: "sandbox-runtime-error",
-                payload: {
-                  message: String(event.message).slice(0, 500),
-                  filename: event.filename || "",
-                  lineno: event.lineno || 0,
-                  colno: event.colno || 0,
-                  stack:
-                    event.error && event.error.stack
-                      ? String(event.error.stack).slice(0, 2000)
-                      : ""
-                }
-              },
-              "*"
-            );
-          } catch (e) {
-            /* 上报失败不影响页面运行 */
-          }
-        });
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+    <section class="download-section">
+        <a href="media_downloader.py" download class="download-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7,10 12,15 17,10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Python Script
+        </a>
+        <br>
+        <a href="RUN_ME.bat" download class="download-btn" style="background: var(--gradient-3); margin-top: 15px; box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            Download BAT Launcher
+        </a>
+        <div class="version-badge">v1.0 • Python 3.8+ • Windows 10/11</div>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <div class="feature-icon">🖼️</div>
+            <h3>Download Gambar</h3>
+            <p>Download semua gambar dari website: JPG, PNG, GIF, WebP, SVG, dan format lainnya secara otomatis.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🎥</div>
+            <h3>Download Video</h3>
+            <p>Ekstrak dan download semua video yang tertanam di halaman: MP4, WebM, MKV, dan format video lainnya.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🎵</div>
+            <h3>Download Audio</h3>
+            <p>Download semua file audio dari website: MP3, WAV, OGG, FLAC, dan format audio lainnya.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Multi-Threading</h3>
+            <p>Download cepat dengan multi-threading. Atur jumlah thread sesuai kecepatan internet Anda.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🎨</div>
+            <h3>GUI Modern</h3>
+            <p>Interface yang mudah digunakan dengan dark mode, progress bar, dan log real-time.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>Deep Scan</h3>
+            <p>Scan mendalam termasuk gambar di srcset, data attributes, background CSS, dan JavaScript.</p>
+        </div>
+    </section>
+
+    <section class="preview-section">
+        <h2>📺 Preview Tampilan</h2>
+        <div class="preview-window">
+            <div class="preview-titlebar">
+                <div class="preview-dot red"></div>
+                <div class="preview-dot yellow"></div>
+                <div class="preview-dot green"></div>
+                <span class="preview-title">🎬 Media Downloader Pro</span>
+            </div>
+            <div class="preview-content">
+                <span class="info">[INFO]</span> Memulai scan: https://dramakita.io/drama/barista-di-dunia-kiamat/<br>
+                <span class="info">[INFO]</span> Mengambil halaman...<br>
+                <span class="success">[OK]</span> Halaman berhasil diambil<br>
+                <br>
+                ══════════════════════════════════════════════════<br>
+                <span class="warning">[HASIL SCAN]</span> Ditemukan 47 media:<br>
+                &nbsp;&nbsp;- image: 38 files<br>
+                &nbsp;&nbsp;- video: 5 files<br>
+                &nbsp;&nbsp;- audio: 4 files<br>
+                ══════════════════════════════════════════════════<br>
+                <br>
+                <span class="info">[INFO]</span> Total media: 47 files<br>
+                <span class="info">[INFO]</span> Mulai download...<br>
+                <br>
+                <span class="success">[OK]</span> Downloaded: poster-main.jpg (0.45 MB)<br>
+                <span class="success">[OK]</span> Downloaded: episode-1-thumb.png (0.32 MB)<br>
+                <span class="success">[OK]</span> Downloaded: video-intro.mp4 (12.5 MB)<br>
+                <span class="success">[OK]</span> Downloaded: bg-pattern.webp (0.18 MB)<br>
+                <span class="warning">[SKIP]</span> Sudah ada: logo.png<br>
+                <br>
+                <span class="success">[SELESAI]</span> Downloaded: 45/47 files ✅
+            </div>
+        </div>
+    </section>
+
+    <section class="steps-section">
+        <h2>🚀 Cara Menggunakan</h2>
+        
+        <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <h3>Install Python</h3>
+                <p>Download dan install Python 3.8 atau lebih baru dari python.org. Pastikan centang "Add Python to PATH" saat install.</p>
+                <div class="code-block">https://www.python.org/downloads/</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <h3>Download Tool</h3>
+                <p>Download file <strong>media_downloader.py</strong> dan <strong>RUN_ME.bat</strong> ke folder yang sama.</p>
+                <div class="code-block">Atau klik tombol download di atas</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <h3>Jalankan</h3>
+                <p>Double-click <strong>RUN_ME.bat</strong> untuk menjalankan otomatis. Tool akan install dependencies dan membuka GUI.</p>
+                <div class="code-block">Atau: python media_downloader.py</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <h3>Masukkan URL & Download</h3>
+                <p>Masukkan URL website, klik "Scan Media" untuk melihat media yang tersedia, lalu klik "Download Semua".</p>
+                <div class="code-block">Contoh: https://dramakita.io/drama/barista-di-dunia-kiamat/</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sites-section">
+        <h2>🌐 Support Berbagai Website</h2>
+        <div class="site-tags">
+            <span class="site-tag">📺 Streaming Drama</span>
+            <span class="site-tag">📰 Portal Berita</span>
+            <span class="site-tag">🛒 E-Commerce</span>
+            <span class="site-tag">📸 Gallery Foto</span>
+            <span class="site-tag">🎵 Music Sites</span>
+            <span class="site-tag">📚 Blog/WordPress</span>
+            <span class="site-tag">🎓 Educational Sites</span>
+            <span class="site-tag">🏢 Company Profiles</span>
+            <span class="site-tag">📱 Social Media</span>
+            <span class="site-tag">🎮 Gaming Sites</span>
+            <span class="site-tag">🍳 Recipe Sites</span>
+            <span class="site-tag">✈️ Travel Sites</span>
+        </div>
+    </section>
+
+    <footer>
+        <p>⚠️ Gunakan tool ini dengan bijak. Hormati hak cipta dan ketentuan penggunaan website.</p>
+        <p style="margin-top: 10px;">Media Downloader Pro v1.0 • Made with ❤️ for Windows Users</p>
+    </footer>
+</body>
 </html>
